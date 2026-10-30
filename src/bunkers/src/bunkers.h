@@ -19,7 +19,7 @@ void
 bunkersOnCollision(void *data);
 
 #ifdef UNIT_TESTING
-#include "graph.h"
+typedef struct sprite sprite_t;
 
 void
 helperUT_bunkersInitPool(void);
@@ -29,6 +29,9 @@ helperUT_bunkersInjectInPool(int index);
 
 sprite_t *
 helperUT_bunkersGetSprite(bunker_t bunker);
+
+bunker_t
+helperUT_bunkersGetBunkerInstance(int bunker_index);
 #endif /* UNIT_TESTING */
 
 #endif /* __BUNKERS__H__ */

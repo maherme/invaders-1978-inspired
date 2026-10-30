@@ -10,7 +10,6 @@
 #include "testBunkers.h"
 #include "bunkers.h"
 #include "collision.h"
-#include "mocksCollision.h"
 #include "mocksExplosion.h"
 #include "mocksGraph.h"
 #include <cmocka.h>
@@ -27,25 +26,68 @@ setup(void **state)
     return 0;
 }
 
+static int
+checkBunkerCollider(CMockaValueData value, CMockaValueData check_data)
+{
+    const collider_t *actual = (const collider_t *)value.ptr;
+    bunker_t expected_bunker = (bunker_t)check_data.ptr;
+    sprite_t *sprite = helperUT_bunkersGetSprite(expected_bunker);
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_ptr_equal(actual->x, &sprite->x);
+    assert_ptr_equal(actual->y, &sprite->y);
+    assert_int_equal(actual->width, sprite->width);
+    assert_int_equal(actual->height, sprite->height);
+    assert_ptr_equal(actual->pixel_data_ref, (const char **)&sprite->image);
+    assert_int_equal(actual->entity, ENTITY_BUNKER);
+    assert_ptr_equal(actual->owner, expected_bunker);
+
+    return 1;
+}
+
+static int
+checkBunkerDrawable(CMockaValueData value, CMockaValueData check_data)
+{
+    const graph_drawable_t *actual = (const graph_drawable_t *)value.ptr;
+    bunker_t expected_bunker = (bunker_t)check_data.ptr;
+    sprite_t *sprite = helperUT_bunkersGetSprite(expected_bunker);
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_int_equal(actual->layer, LAYER_BACKGROUND);
+    assert_ptr_equal(actual->on_register_fn, graphRegisterDrawSprite);
+    assert_ptr_equal(actual->on_draw_fn, graphDrawSprite);
+    assert_null(actual->on_unregister_fn);
+    assert_ptr_equal(actual->on_register_data, sprite);
+    assert_ptr_equal(actual->on_draw_data, sprite);
+    assert_null(actual->on_unregister_data);
+
+    return 1;
+}
+
 void
 testBunkersCreate(void **status)
 {
     (void)status;
-
-    helperUT_resetCapturedBunkerOwners();
+    collision_handle_t fake_collision_handle = {0};
 
     for (size_t i = 0; i < NUM_TEST_BUNKERS; i++)
     {
-        expect_function_call(__wrap_graphRegisterPrint);
+        bunker_t bunker = helperUT_bunkersGetBunkerInstance(i);
+
+        expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBunkerDrawable, cast_ptr_to_cmocka_value(bunker));
+        will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(i + 1));
+        expect_function_call(__wrap_graphRegisterDrawFunction);
+
+        expect_check_data(__wrap_collisionRegisterCollider, collider, checkBunkerCollider, cast_ptr_to_cmocka_value(bunker));
+        will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
         expect_function_call(__wrap_collisionRegisterCollider);
     }
 
     bunkersCreate();
-
-    for (size_t i = 0; i < NUM_TEST_BUNKERS; i++)
-    {
-        assert_non_null(helperUT_getCapturedBunkerOwner(i));
-    }
 }
 
 static void

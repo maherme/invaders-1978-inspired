@@ -14,20 +14,23 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static collision_handle_t fake_collision_handle;
-
 collision_handle_t
 __wrap_collisionRegisterCollider(collider_t *collider)
 {
-    (void)collider;
+    assert_non_null(collider);
+    check_expected_ptr(collider);
     function_called();
-    return fake_collision_handle;
+
+    collision_handle_t *handle = mock_ptr_type(collision_handle_t *);
+    assert_non_null(handle);
+
+    return *handle;
 }
 
 int
 __wrap_collisionUnregisterCollider(collision_handle_t handle)
 {
-    (void)handle;
+    check_expected_any(handle);
     function_called();
-    return 0;
+    return (int)mock();
 }

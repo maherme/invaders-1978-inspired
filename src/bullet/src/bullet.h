@@ -46,6 +46,8 @@ void
 bulletOnCollision(void *data);
 
 #ifdef UNIT_TESTING
+#include "collision.h"
+#include "graphGlutCallbacks.h"
 #include <string.h>
 
 void
@@ -56,6 +58,21 @@ helperUT_bulletSetUsed(bullet_t bullet, bool used);
 
 bullet_t
 helperUT_bulletInjectInPool(int index, entity_type_t type);
+
+void
+helperUT_bulletSetCollisionHandle(bullet_t bullet, collision_handle_t collision_handle);
+
+bullet_t
+helperUT_bulletGetBulletInstance(int bullet_index);
+
+sprite_t *
+helperUT_bulletGetSprite(bullet_t bullet);
+
+entity_type_t
+helperUT_bulletGetBulletEntityType(bullet_t bullet);
+
+void
+helperUT_bulletSetDrawId(bullet_t bullet, graph_draw_id_t draw_id);
 #endif /* UNIT_TESTING */
 
 #endif
