@@ -11,6 +11,7 @@
 #include "bullet.h"
 #include "collision.h"
 #include "entity_types.h"
+#include "graph.h"
 #include <cmocka.h>
 #include <setjmp.h>
 #include <stdarg.h>
@@ -38,20 +39,96 @@ __wrap_rand(void)
 
 static entity_type_t bullets[] = {ENTITY_SPACESHIP_BULLET, ENTITY_ALIEN_BULLET};
 
+static int
+checkCollisionHandleStruct(CMockaValueData value, CMockaValueData check_data)
+{
+    collision_handle_t *expected = (collision_handle_t *)check_data.ptr;
+    collision_handle_t *actual = (collision_handle_t *)value.ptr;
+
+    return (actual->generation == expected->generation && actual->index == expected->index);
+}
+
+static collision_handle_t expected_collision_handle;
+
+static void
+checkCollisionUnregisterCollider(collision_handle_t handle)
+{
+    expected_collision_handle = handle;
+
+    expect_check_data(__wrap_collisionUnregisterCollider,
+                      handle,
+                      checkCollisionHandleStruct,
+                      cast_ptr_to_cmocka_value(&expected_collision_handle));
+
+    will_return(__wrap_collisionUnregisterCollider, 0);
+    expect_function_call(__wrap_collisionUnregisterCollider);
+}
+
+static int
+checkBulletCollider(CMockaValueData value, CMockaValueData check_data)
+{
+    const collider_t *actual = (const collider_t *)value.ptr;
+    bullet_t expected_bullet = (bullet_t)check_data.ptr;
+    sprite_t *sprite = helperUT_bulletGetSprite(expected_bullet);
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_ptr_equal(actual->x, &sprite->x);
+    assert_ptr_equal(actual->y, &sprite->y);
+    assert_int_equal(actual->width, sprite->width);
+    assert_int_equal(actual->height, sprite->height);
+    assert_ptr_equal(actual->pixel_data_ref, (const char **)&sprite->image);
+    assert_int_equal(actual->entity, helperUT_bulletGetBulletEntityType(expected_bullet));
+    assert_ptr_equal(actual->owner, expected_bullet);
+
+    return 1;
+}
+
+static int
+checkBulletDrawable(CMockaValueData value, CMockaValueData check_data)
+{
+    const graph_drawable_t *actual = (const graph_drawable_t *)value.ptr;
+    bullet_t expected_bullet = (bullet_t)check_data.ptr;
+    sprite_t *sprite = helperUT_bulletGetSprite(expected_bullet);
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_int_equal(actual->layer, LAYER_GAME_OBJECTS);
+    assert_ptr_equal(actual->on_register_fn, graphRegisterDrawSprite);
+    assert_ptr_equal(actual->on_draw_fn, graphDrawSprite);
+    assert_ptr_equal(actual->on_unregister_fn, graphUnregisterDrawSprite);
+    assert_ptr_equal(actual->on_register_data, sprite);
+    assert_ptr_equal(actual->on_draw_data, sprite);
+    assert_ptr_equal(actual->on_unregister_data, sprite);
+
+    return 1;
+}
+
 void
 testBulletCreate(void **status)
 {
     (void)status;
+    collision_handle_t fake_collision_handle = {0};
 
     for (size_t i = 0; i < sizeof(bullets) / sizeof(bullets[0]); i++)
     {
+        bullet_t bullet = helperUT_bulletGetBulletInstance(i);
+        assert_non_null(bullet);
+
         if (bullets[i] != ENTITY_SPACESHIP_BULLET)
         {
             will_return(__wrap_rand, 1);
             expect_function_call(__wrap_rand);
         }
 
-        expect_function_call(__wrap_graphRegisterPrint);
+        expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBulletDrawable, cast_ptr_to_cmocka_value(bullet));
+        will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(i + 1));
+        expect_function_call(__wrap_graphRegisterDrawFunction);
+
+        expect_check_data(__wrap_collisionRegisterCollider, collider, checkBulletCollider, cast_ptr_to_cmocka_value(bullet));
+        will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
         expect_function_call(__wrap_collisionRegisterCollider);
 
         bulletCreate(0, 0, bullets[i]);
@@ -62,30 +139,59 @@ void
 testBulletCreateAllTypeBulletAlien(void **status)
 {
     (void)status;
+    collision_handle_t fake_collision_handle = {0};
+    bullet_t bullet = NULL;
+    size_t bullet_index = 1;
 
     /* crackle */
     will_return(__wrap_rand, 0);
     expect_function_call(__wrap_rand);
 
-    expect_function_call(__wrap_graphRegisterPrint);
+    bullet = helperUT_bulletGetBulletInstance(bullet_index);
+    assert_non_null(bullet);
+
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBulletDrawable, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(bullet_index));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkBulletCollider, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
     bulletCreate(0, 0, ENTITY_ALIEN_BULLET);
 
     /* coil */
+    bullet_index++;
     will_return(__wrap_rand, 50);
     expect_function_call(__wrap_rand);
 
-    expect_function_call(__wrap_graphRegisterPrint);
+    bullet = helperUT_bulletGetBulletInstance(bullet_index);
+    assert_non_null(bullet);
+
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBulletDrawable, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(bullet_index));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkBulletCollider, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
     bulletCreate(0, 0, ENTITY_ALIEN_BULLET);
 
     /* plasma */
+    bullet_index++;
     will_return(__wrap_rand, 80);
     expect_function_call(__wrap_rand);
 
-    expect_function_call(__wrap_graphRegisterPrint);
+    bullet = helperUT_bulletGetBulletInstance(bullet_index);
+    assert_non_null(bullet);
+
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBulletDrawable, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(bullet_index));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkBulletCollider, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
     bulletCreate(0, 0, ENTITY_ALIEN_BULLET);
@@ -95,8 +201,16 @@ void
 testBulletCreateTwoBulletSpaceship(void **status)
 {
     (void)status;
+    collision_handle_t fake_collision_handle = {0};
+    bullet_t bullet = helperUT_bulletGetBulletInstance(0);
+    assert_non_null(bullet);
 
-    expect_function_call(__wrap_graphRegisterPrint);
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkBulletDrawable, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(1));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkBulletCollider, cast_ptr_to_cmocka_value(bullet));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
     bulletCreate(0, 0, ENTITY_SPACESHIP_BULLET);
@@ -124,10 +238,14 @@ testBulletDestroy(void **status)
 {
     (void)status;
     bullet_t bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    helperUT_bulletSetCollisionHandle(bullet, expected_collision_handle);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(bullet, expected_draw_id);
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletDestroy(bullet);
 }
@@ -279,17 +397,20 @@ void
 testBulletSpaceshipHitBulletAliensCmpTrue(void **status)
 {
     (void)status;
+    helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    bullet_t alien_bullet = helperUT_bulletInjectInPool(1, ENTITY_ALIEN_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(alien_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(alien_bullet, expected_collision_handle);
 
     will_return(cmp_foo, true);
     expect_function_call(cmp_foo);
 
     /* Called bulletDestroy expected */
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
-
-    helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
-    helperUT_bulletInjectInPool(1, ENTITY_ALIEN_BULLET);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     assert_true(bulletSpaceshipHitBulletAliens(cmp_foo));
 }
@@ -348,7 +469,14 @@ testBulletOnCollisionBulletVsBullet(void **status)
     (void)status;
 
     bullet_t spaceship_bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    graph_draw_id_t expected_spaceship_draw_id = 3;
+    helperUT_bulletSetDrawId(spaceship_bullet, expected_spaceship_draw_id);
+    helperUT_bulletSetCollisionHandle(spaceship_bullet, expected_collision_handle);
+
     bullet_t alien_bullet = helperUT_bulletInjectInPool(1, ENTITY_ALIEN_BULLET);
+    graph_draw_id_t expected_alien_draw_id = 4;
+    helperUT_bulletSetDrawId(alien_bullet, expected_alien_draw_id);
+    helperUT_bulletSetCollisionHandle(alien_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_SPACESHIP_BULLET,
@@ -362,15 +490,17 @@ testBulletOnCollisionBulletVsBullet(void **status)
     /* Two bullets are destroyed. */
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_spaceship_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_alien_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -405,6 +535,9 @@ testBulletOnCollisionSpaceshipBulletVsAlien(void **status)
     (void)status;
 
     bullet_t spaceship_bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(spaceship_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(spaceship_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_SPACESHIP_BULLET,
@@ -415,9 +548,10 @@ testBulletOnCollisionSpaceshipBulletVsAlien(void **status)
         .bounds_b = {.x = 50, .y = 60, .width = 8, .height = 8},
     };
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -431,6 +565,9 @@ testBulletOnCollisionSpaceshipBulletVsBunker(void **status)
     (void)status;
 
     bullet_t spaceship_bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(spaceship_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(spaceship_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_SPACESHIP_BULLET,
@@ -444,9 +581,10 @@ testBulletOnCollisionSpaceshipBulletVsBunker(void **status)
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -470,6 +608,9 @@ testBulletOnCollisionBunkerVsSpaceshipBullet(void **status)
     (void)status;
 
     bullet_t spaceship_bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(spaceship_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(spaceship_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_BUNKER,
@@ -482,9 +623,11 @@ testBulletOnCollisionBunkerVsSpaceshipBullet(void **status)
 
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -508,6 +651,9 @@ testBulletOnCollisionAlienBulletVsAlien(void **status)
     (void)status;
 
     bullet_t alien_bullet = helperUT_bulletInjectInPool(1, ENTITY_ALIEN_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(alien_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(alien_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_ALIEN_BULLET,
@@ -518,9 +664,10 @@ testBulletOnCollisionAlienBulletVsAlien(void **status)
         .bounds_b = {.x = 50, .y = 60, .width = 8, .height = 8},
     };
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -534,7 +681,14 @@ testBulletOnCollisionAlienBulletVsSpaceshipBullet(void **status)
     (void)status;
 
     bullet_t alien_bullet = helperUT_bulletInjectInPool(0, ENTITY_ALIEN_BULLET);
+    graph_draw_id_t expected_alien_draw_id = 3;
+    helperUT_bulletSetDrawId(alien_bullet, expected_alien_draw_id);
+    helperUT_bulletSetCollisionHandle(alien_bullet, expected_collision_handle);
+
     bullet_t spaceship_bullet = helperUT_bulletInjectInPool(1, ENTITY_SPACESHIP_BULLET);
+    graph_draw_id_t expected_spaceship_draw_id = 4;
+    helperUT_bulletSetDrawId(spaceship_bullet, expected_spaceship_draw_id);
+    helperUT_bulletSetCollisionHandle(spaceship_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_ALIEN_BULLET,
@@ -548,16 +702,18 @@ testBulletOnCollisionAlienBulletVsSpaceshipBullet(void **status)
     /* Alien bullet is destroyed. */
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_alien_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     /* Spaceship bullet is destroyed. */
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_spaceship_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 
@@ -591,6 +747,9 @@ testBulletOnCollisionAlienBulletVsBunker(void **status)
     (void)status;
 
     bullet_t alien_bullet = helperUT_bulletInjectInPool(1, ENTITY_ALIEN_BULLET);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(alien_bullet, expected_draw_id);
+    helperUT_bulletSetCollisionHandle(alien_bullet, expected_collision_handle);
 
     collision_event_t collision = {
         .entity_a = ENTITY_ALIEN_BULLET,
@@ -603,9 +762,12 @@ testBulletOnCollisionAlienBulletVsBunker(void **status)
 
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     bulletOnCollision(&collision);
 

@@ -33,6 +33,26 @@ checkEmitEventLivesDepleted(void)
     expect_function_call(__wrap_eventEmit);
 }
 
+static int
+checkLivesDrawables(CMockaValueData value, CMockaValueData check_data)
+{
+    const graph_drawable_t *actual = (const graph_drawable_t *)value.ptr;
+    const sprite_t *sprite = (const sprite_t *)check_data.ptr;
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_int_equal(actual->layer, LAYER_HUD);
+    assert_ptr_equal(actual->on_register_fn, graphRegisterDrawSprite);
+    assert_ptr_equal(actual->on_draw_fn, graphDrawSprite);
+    assert_ptr_equal(actual->on_unregister_fn, graphUnregisterDrawSprite);
+    assert_ptr_equal(actual->on_register_data, sprite);
+    assert_ptr_equal(actual->on_draw_data, sprite);
+    assert_ptr_equal(actual->on_unregister_data, sprite);
+
+    return 1;
+}
+
 void
 testLivesCreate(void **status)
 {
@@ -46,8 +66,13 @@ testLivesCreate(void **status)
 
     for (int i = 0; i < expected_printed_lives; i++)
     {
-        expect_uint_value(__wrap_graphRegisterPrint, sprite, (uintptr_t)helperUT_livesGetSpriteByInstanceIndex(i));
-        expect_function_call(__wrap_graphRegisterPrint);
+        void *expected_sprite = helperUT_livesGetSpriteByInstanceIndex(i);
+        expect_check_data(__wrap_graphRegisterDrawFunction,
+                          drawable,
+                          checkLivesDrawables,
+                          cast_ptr_to_cmocka_value(expected_sprite));
+        will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(i + 1));
+        expect_function_call(__wrap_graphRegisterDrawFunction);
     }
     checkEmitEventLivesChanged(expected_num_lives);
 
@@ -85,8 +110,9 @@ testLivesRemovePenultimateLive(void **status)
 
     helperUT_livesSetNumLives(set_num_lives);
     checkEmitEventLivesChanged(expected_num_lives);
-    expect_uint_value(__wrap_graphUnregisterPrint, sprite, (uintptr_t)helperUT_livesGetSpriteByInstanceIndex(0));
-    expect_function_call(__wrap_graphUnregisterPrint);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, helperUT_livesGetGraphDrawIdByInstanceIndex(0));
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
 
     livesRemove();
     assert_int_equal(expected_num_lives, helperUT_livesGetNumLives());
@@ -125,11 +151,19 @@ testLivesAdd(void **status)
     int expected_num_lives = set_num_lives + 1;
 
     helperUT_livesSetNumLives(set_num_lives);
+
+    void *expected_sprite = helperUT_livesGetSpriteByInstanceIndex(set_num_lives - 1);
+
     checkEmitEventLivesChanged(expected_num_lives);
-    expect_uint_value(__wrap_graphRegisterPrint, sprite, (uintptr_t)helperUT_livesGetSpriteByInstanceIndex(set_num_lives - 1));
-    expect_function_call(__wrap_graphRegisterPrint);
+    expect_check_data(__wrap_graphRegisterDrawFunction,
+                      drawable,
+                      checkLivesDrawables,
+                      cast_ptr_to_cmocka_value(expected_sprite));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)10);
+    expect_function_call(__wrap_graphRegisterDrawFunction);
 
     livesAdd();
+
     assert_int_equal(expected_num_lives, helperUT_livesGetNumLives());
 }
 

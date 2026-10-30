@@ -11,6 +11,7 @@
 #include "collision.h"
 #include "entity_types.h"
 #include "events.h"
+#include "graph.h"
 #include "ufo.h"
 #include <cmocka.h>
 #include <setjmp.h>
@@ -26,18 +27,94 @@ __wrap_rand(void)
     return (int)mock();
 }
 
+static int
+checkCollisionHandleStruct(CMockaValueData value, CMockaValueData check_data)
+{
+    collision_handle_t *expected = (collision_handle_t *)check_data.ptr;
+    collision_handle_t *actual = (collision_handle_t *)value.ptr;
+
+    return (actual->generation == expected->generation && actual->index == expected->index);
+}
+
+static collision_handle_t expected_collision_handle;
+
+static void
+checkCollisionUnregisterCollider(collision_handle_t handle)
+{
+    expected_collision_handle = handle;
+
+    expect_check_data(__wrap_collisionUnregisterCollider,
+                      handle,
+                      checkCollisionHandleStruct,
+                      cast_ptr_to_cmocka_value(&expected_collision_handle));
+
+    will_return(__wrap_collisionUnregisterCollider, 0);
+    expect_function_call(__wrap_collisionUnregisterCollider);
+}
+
+static int
+checkUfoCollider(CMockaValueData value, CMockaValueData check_data)
+{
+    const collider_t *actual = (const collider_t *)value.ptr;
+    ufo_t expected_ufo = (ufo_t)check_data.ptr;
+    sprite_t *sprite = helperUT_ufoGetSprite();
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_ptr_equal(actual->x, &sprite->x);
+    assert_ptr_equal(actual->y, &sprite->y);
+    assert_int_equal(actual->width, sprite->width);
+    assert_int_equal(actual->height, sprite->height);
+    assert_ptr_equal(actual->pixel_data_ref, (const char **)&sprite->image);
+    assert_int_equal(actual->entity, ENTITY_UFO);
+    assert_ptr_equal(actual->owner, expected_ufo);
+
+    return 1;
+}
+
+static int
+checkUfoDrawable(CMockaValueData value, CMockaValueData check_data)
+{
+    (void)check_data;
+    const graph_drawable_t *actual = (const graph_drawable_t *)value.ptr;
+    sprite_t *sprite = helperUT_ufoGetSprite();
+
+    assert_non_null(actual);
+    assert_non_null(sprite);
+
+    assert_int_equal(actual->layer, LAYER_GAME_OBJECTS);
+    assert_ptr_equal(actual->on_register_fn, graphRegisterDrawSprite);
+    assert_ptr_equal(actual->on_draw_fn, graphDrawSprite);
+    assert_ptr_equal(actual->on_unregister_fn, graphUnregisterDrawSprite);
+    assert_ptr_equal(actual->on_register_data, sprite);
+    assert_ptr_equal(actual->on_draw_data, sprite);
+    assert_ptr_equal(actual->on_unregister_data, sprite);
+
+    return 1;
+}
+
 void
 testUfoCreateLeftDirection(void **status)
 {
     (void)status;
+    collision_handle_t fake_collision_handle = {0};
+    ufo_t ufo = helperUT_ufoGetInstance();
 
     will_return(__wrap_rand, 1);
     expect_function_call(__wrap_rand);
+
     expect_function_call(__wrap_graphUpdateTimeSprite);
-    expect_function_call(__wrap_graphRegisterPrint);
+
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkUfoDrawable, cast_ptr_to_cmocka_value(ufo));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(1));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkUfoCollider, cast_ptr_to_cmocka_value(ufo));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
-    ufo_t ufo = ufoCreate();
+    (void)ufoCreate();
     assert_int_equal(LEFT, ufoGetDirection(ufo));
 }
 
@@ -45,14 +122,23 @@ void
 testUfoCreateRightDirection(void **status)
 {
     (void)status;
+    collision_handle_t fake_collision_handle = {0};
+    ufo_t ufo = helperUT_ufoGetInstance();
 
     will_return(__wrap_rand, RAND_MAX);
     expect_function_call(__wrap_rand);
+
     expect_function_call(__wrap_graphUpdateTimeSprite);
-    expect_function_call(__wrap_graphRegisterPrint);
+
+    expect_check_data(__wrap_graphRegisterDrawFunction, drawable, checkUfoDrawable, cast_ptr_to_cmocka_value(ufo));
+    will_return(__wrap_graphRegisterDrawFunction, (graph_draw_id_t)(1));
+    expect_function_call(__wrap_graphRegisterDrawFunction);
+
+    expect_check_data(__wrap_collisionRegisterCollider, collider, checkUfoCollider, cast_ptr_to_cmocka_value(ufo));
+    will_return(__wrap_collisionRegisterCollider, &fake_collision_handle);
     expect_function_call(__wrap_collisionRegisterCollider);
 
-    ufo_t ufo = ufoCreate();
+    (void)ufoCreate();
     assert_int_equal(RIGHT, ufoGetDirection(ufo));
 }
 
@@ -69,10 +155,14 @@ testUfoDestroy(void **status)
 {
     (void)status;
     ufo_t ufo = helperUT_ufoGetInstance();
+    helperUT_ufoSetCollisionHandle(ufo, expected_collision_handle);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_ufoSetDrawId(ufo, expected_draw_id);
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     ufoDestroy(ufo);
 
@@ -217,6 +307,9 @@ testUfoOnCollisionEntityA(void **status)
     (void)status;
 
     ufo_t ufo = helperUT_ufoGetInstance();
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_ufoSetDrawId(ufo, expected_draw_id);
+    helperUT_ufoSetCollisionHandle(ufo, expected_collision_handle);
     unsigned int expected_points = 150;
     helperUT_ufoSetPoints(expected_points);
 
@@ -243,9 +336,11 @@ testUfoOnCollisionEntityA(void **status)
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     ufoOnCollision(&collision_data);
 
@@ -263,6 +358,9 @@ testUfoOnCollisionEntityB(void **status)
     (void)status;
 
     ufo_t ufo = helperUT_ufoGetInstance();
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_ufoSetDrawId(ufo, expected_draw_id);
+    helperUT_ufoSetCollisionHandle(ufo, expected_collision_handle);
     unsigned int expected_points = 300;
     helperUT_ufoSetPoints(expected_points);
 
@@ -290,9 +388,11 @@ testUfoOnCollisionEntityB(void **status)
     expect_uint_value(__wrap_eventEmit, type, EVENT_ENTITY_DIED);
     expect_function_call(__wrap_eventEmit);
 
-    expect_function_call(__wrap_graphGetSprite);
-    expect_function_call(__wrap_graphUnregisterPrint);
-    expect_function_call(__wrap_collisionUnregisterCollider);
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+
+    checkCollisionUnregisterCollider(expected_collision_handle);
 
     ufoOnCollision(&collision_data);
 

@@ -40,6 +40,9 @@ void
 ufoOnCollision(void *data);
 
 #ifdef UNIT_TESTING
+#include "collision.h"
+#include "graphGlutCallbacks.h"
+
 ufo_t
 helperUT_ufoGetInstance(void);
 
@@ -54,6 +57,15 @@ helperUT_ufoSetPoints(unsigned int points);
 
 unsigned int
 helperUT_ufoGetPoints(void);
+
+sprite_t *
+helperUT_ufoGetSprite(void);
+
+void
+helperUT_ufoSetDrawId(ufo_t ufo, graph_draw_id_t draw_id);
+
+void
+helperUT_ufoSetCollisionHandle(ufo_t ufo, collision_handle_t collision_handle);
 #endif /* UNIT_TESTING */
 
 #endif /* __UFO_H__ */

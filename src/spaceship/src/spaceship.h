@@ -24,11 +24,24 @@ void
 spaceshipOnCollision(void *data);
 
 #ifdef UNIT_TESTING
+#include "collision.h"
+#include "graphGlutCallbacks.h"
+typedef struct sprite sprite_t;
+
 spaceship_t
 helperUT_spaceshipGetInstance(void);
 
 void
 helperUT_spaceshipSetAlive(spaceship_t spaceship, bool alive);
+
+sprite_t *
+helperUT_spaceshipGetSprite(void);
+
+void
+helperUT_spaceshipSetDrawId(spaceship_t spaceship, graph_draw_id_t draw_id);
+
+void
+helperUT_spaceshipSetCollisionHandle(spaceship_t spaceship, collision_handle_t collision_handle);
 #endif /* UNIT_TESTING */
 
 #endif

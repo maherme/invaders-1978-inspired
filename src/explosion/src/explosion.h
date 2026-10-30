@@ -37,6 +37,8 @@ sprite_t *
 explosionsGetStaticFrame(entity_type_t type, int num_frame);
 
 #ifdef UNIT_TESTING
+#include "graphGlutCallbacks.h"
+
 void
 helperUT_explosionResetList(void);
 
@@ -46,6 +48,9 @@ helperUT_getExplosionFromPoolByType(entity_type_t type);
 sprite_t
 helperUT_getSpriteFromExplosion(explosion_t explosion);
 
+const sprite_t *
+helperUT_getSpritePtrFromExplosion(explosion_t explosion);
+
 typedef void (*callback_t)(void);
 
 callback_t
@@ -53,6 +58,9 @@ helperUT_getCallbackFromExplosion(explosion_t explosion);
 
 entity_type_t
 helperUT_getEntityTypeFromExplosion(explosion_t explosion);
+
+void
+helperUT_explosionSetDrawId(explosion_t explosion, graph_draw_id_t draw_id);
 
 int
 helperUT_expectedExplosionWidth(entity_type_t type);

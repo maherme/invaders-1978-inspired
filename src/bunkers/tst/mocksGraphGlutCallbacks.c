@@ -7,16 +7,34 @@
  *   Manuel Hernández Méndez <maherme.dev@gmail.com>
  */
 
+#include "graphGlutCallbacks.h"
 #include <cmocka.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
-int
-__wrap_graphRegisterPrint(void *ctx)
+graph_draw_id_t
+__wrap_graphRegisterDrawFunction(graph_drawable_t *drawable)
 {
-    (void)ctx;
+    assert_non_null(drawable);
+
+    check_expected_ptr(drawable);
     function_called();
-    return 0;
+
+    return (graph_draw_id_t)mock();
+}
+
+void
+__wrap_graphRegisterDrawSprite(void *data)
+{
+    (void)data;
+    function_called();
+}
+
+void
+__wrap_graphDrawSprite(void *data)
+{
+    (void)data;
+    function_called();
 }
