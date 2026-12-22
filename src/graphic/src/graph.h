@@ -92,6 +92,9 @@ void
 graphPrintBorder(int x, int y, int w, int h);
 
 void
+graphPrintRectangle(int x, int y, int w, int h);
+
+void
 graphMakeFootprintSprite(const sprite_t *const sprite1, const sprite_t *const sprite2);
 
 #endif

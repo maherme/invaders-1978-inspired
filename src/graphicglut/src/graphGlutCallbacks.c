@@ -12,6 +12,7 @@
 #include "list.h"
 #include "utils.h"
 #include <GL/glut.h>
+#include <assert.h>
 #include <stdbool.h>
 
 static bool graph_draw_initialized = false;
@@ -228,6 +229,32 @@ void
 graphUnregisterDrawSprite(void *data)
 {
     graphDestroyImage((sprite_t *)data);
+}
+
+void
+graphDrawBorder(void *data)
+{
+    if (!data)
+    {
+        assert(!"pointer to data must not be NULL");
+        return;
+    }
+
+    graph_draw_params_t *params = data;
+    graphPrintBorder(params->x, params->y, params->w, params->h);
+}
+
+void
+graphDrawRectangle(void *data)
+{
+    if (!data)
+    {
+        assert(!"pointer to data must not be NULL");
+        return;
+    }
+
+    graph_draw_params_t *params = data;
+    graphPrintRectangle(params->x, params->y, params->w, params->h);
 }
 
 #ifdef UNIT_TESTING

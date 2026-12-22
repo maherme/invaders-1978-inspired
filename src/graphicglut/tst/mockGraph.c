@@ -44,3 +44,13 @@ __wrap_graphPrintBorder(int x, int y, int w, int h)
     check_expected_int(h);
     function_called();
 }
+
+void
+__wrap_graphPrintRectangle(int x, int y, int w, int h)
+{
+    check_expected_int(x);
+    check_expected_int(y);
+    check_expected_int(w);
+    check_expected_int(h);
+    function_called();
+}

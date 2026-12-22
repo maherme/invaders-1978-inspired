@@ -602,3 +602,49 @@ testGraphUnregisterDrawSprite(void **status)
     expect_function_call(__wrap_graphDestroyImage);
     graphUnregisterDrawSprite(&expected_sprite);
 }
+
+void
+testGraphDrawBorderNullParameter(void **status)
+{
+    (void)status;
+
+    graphDrawBorder(NULL);
+}
+
+void
+testGraphDrawBorder(void **status)
+{
+    (void)status;
+    graph_draw_params_t expected_params = {1, 2, 3, 4};
+
+    expect_int_value(__wrap_graphPrintBorder, x, expected_params.x);
+    expect_int_value(__wrap_graphPrintBorder, y, expected_params.y);
+    expect_int_value(__wrap_graphPrintBorder, w, expected_params.w);
+    expect_int_value(__wrap_graphPrintBorder, h, expected_params.h);
+    expect_function_call(__wrap_graphPrintBorder);
+
+    graphDrawBorder((void *)&expected_params);
+}
+
+void
+testGraphDrawRectangleNullParameter(void **status)
+{
+    (void)status;
+
+    graphDrawRectangle(NULL);
+}
+
+void
+testGraphDrawRectangle(void **status)
+{
+    (void)status;
+    graph_draw_params_t expected_params = {1, 2, 3, 4};
+
+    expect_int_value(__wrap_graphPrintRectangle, x, expected_params.x);
+    expect_int_value(__wrap_graphPrintRectangle, y, expected_params.y);
+    expect_int_value(__wrap_graphPrintRectangle, w, expected_params.w);
+    expect_int_value(__wrap_graphPrintRectangle, h, expected_params.h);
+    expect_function_call(__wrap_graphPrintRectangle);
+
+    graphDrawRectangle((void *)&expected_params);
+}

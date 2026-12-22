@@ -139,6 +139,16 @@ __wrap_glDisable(GLenum cap)
 }
 
 void
+__wrap_glColor4ub(GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha)
+{
+    (void)red;
+    (void)green;
+    (void)blue;
+    (void)alpha;
+    function_called();
+}
+
+void
 __wrap_glColor4ubv(const GLubyte *v)
 {
     (void)v;
@@ -566,6 +576,7 @@ testGraphUpdateSpriteDifferentWidth(void **status)
 
     graphUpdateSprite(&sprite);
 }
+
 void
 testGraphPrintGameBorder(void **status)
 {
@@ -596,6 +607,36 @@ testGraphPrintGameBorder(void **status)
     expect_function_call(__wrap_glPopAttrib);
 
     graphPrintBorder(0, 0, GAME_WIDTH, GAME_HEIGHT);
+}
+
+void
+testGraphPrintRectangle(void **status)
+{
+    (void)status;
+
+    expect_uint_value(__wrap_glPushAttrib, mask, GL_CURRENT_BIT | GL_ENABLE_BIT);
+    expect_function_call(__wrap_glPushAttrib);
+    expect_uint_value(__wrap_glDisable, cap, GL_TEXTURE_2D);
+    expect_function_call(__wrap_glDisable);
+    expect_function_call(__wrap_glColor4ub);
+    expect_uint_value(__wrap_glBegin, mode, GL_QUADS);
+    expect_function_call(__wrap_glBegin);
+    expect_int_value(__wrap_glVertex2i, x, 0);
+    expect_int_value(__wrap_glVertex2i, y, 0);
+    expect_function_call(__wrap_glVertex2i);
+    expect_int_value(__wrap_glVertex2i, x, GAME_WIDTH);
+    expect_int_value(__wrap_glVertex2i, y, 0);
+    expect_function_call(__wrap_glVertex2i);
+    expect_int_value(__wrap_glVertex2i, x, GAME_WIDTH);
+    expect_int_value(__wrap_glVertex2i, y, GAME_HEIGHT);
+    expect_function_call(__wrap_glVertex2i);
+    expect_int_value(__wrap_glVertex2i, x, 0);
+    expect_int_value(__wrap_glVertex2i, y, GAME_HEIGHT);
+    expect_function_call(__wrap_glVertex2i);
+    expect_function_call(__wrap_glEnd);
+    expect_function_call(__wrap_glPopAttrib);
+
+    graphPrintRectangle(0, 0, GAME_WIDTH, GAME_HEIGHT);
 }
 
 void

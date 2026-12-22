@@ -74,6 +74,9 @@ void
 testGraphPrintGameBorder(void **status);
 
 void
+testGraphPrintRectangle(void **status);
+
+void
 testGraphMakeFootprintSpriteNullArguments(void **status);
 
 void
