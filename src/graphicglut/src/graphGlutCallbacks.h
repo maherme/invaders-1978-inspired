@@ -43,6 +43,14 @@ typedef struct
     render_layer_t layer;
 } graph_drawable_t;
 
+typedef struct
+{
+    int x;
+    int y;
+    int w;
+    int h;
+} graph_draw_params_t;
+
 void
 graphRegisterDrawInit(void);
 
@@ -66,6 +74,12 @@ graphDrawSprite(void *data);
 
 void
 graphUnregisterDrawSprite(void *data);
+
+void
+graphDrawBorder(void *data);
+
+void
+graphDrawRectangle(void *data);
 
 #ifdef UNIT_TESTING
 void

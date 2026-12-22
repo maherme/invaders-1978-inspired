@@ -25,6 +25,7 @@ LDFLAGS += -Wl,--wrap=glGenTextures \
 		   -Wl,--wrap=glDeleteTextures \
 		   -Wl,--wrap=glPushAttrib \
 		   -Wl,--wrap=glDisable \
+		   -Wl,--wrap=glColor4ub \
 		   -Wl,--wrap=glColor4ubv \
 		   -Wl,--wrap=glLineWidth \
 		   -Wl,--wrap=glPopAttrib \

@@ -33,4 +33,5 @@ LDFLAGS += -Wl,--wrap=glutInit \
 		   -Wl,--wrap=graphCreateImage \
 		   -Wl,--wrap=graphDestroyImage \
 		   -Wl,--wrap=graphPrintBorder \
+		   -Wl,--wrap=graphPrintRectangle \
 		   -Wl,--wrap=utilsCalloc

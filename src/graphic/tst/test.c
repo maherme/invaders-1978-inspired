@@ -39,6 +39,7 @@ main(void)
         cmocka_unit_test(testGraphUpdateSpriteDifferentHeight),
         cmocka_unit_test(testGraphUpdateSpriteDifferentWidth),
         cmocka_unit_test(testGraphPrintGameBorder),
+        cmocka_unit_test(testGraphPrintRectangle),
         cmocka_unit_test(testGraphMakeFootprintSpriteNullArguments),
         cmocka_unit_test(testGraphMakeFootprintSpriteInvalidDimensions),
         cmocka_unit_test(testGraphMakeFootprintSpriteNoHorizontalOverlap),

@@ -151,7 +151,25 @@ graphPrintBorder(int x, int y, int w, int h)
     glVertex2i(x, y + h);
     glEnd();
 
-    glPopAttrib(); // restaura todo
+    glPopAttrib(); /* restore everything */
+}
+
+void
+graphPrintRectangle(int x, int y, int w, int h)
+{
+    glPushAttrib(GL_CURRENT_BIT | GL_ENABLE_BIT);
+
+    glDisable(GL_TEXTURE_2D);
+    glColor4ub(0, 0, 0, 255);
+
+    glBegin(GL_QUADS);
+    glVertex2i(x, y);
+    glVertex2i(x + w, y);
+    glVertex2i(x + w, y + h);
+    glVertex2i(x, y + h);
+    glEnd();
+
+    glPopAttrib();
 }
 
 void

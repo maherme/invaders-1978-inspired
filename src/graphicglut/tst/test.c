@@ -40,6 +40,10 @@ main(void)
         cmocka_unit_test(testGraphRegisterDrawSprite),
         cmocka_unit_test(testGraphDrawSprite),
         cmocka_unit_test(testGraphUnregisterDrawSprite),
+        cmocka_unit_test(testGraphDrawBorderNullParameter),
+        cmocka_unit_test(testGraphDrawBorder),
+        cmocka_unit_test(testGraphDrawRectangleNullParameter),
+        cmocka_unit_test(testGraphDrawRectangle),
     };
 
     return cmocka_run_group_tests(tests, NULL, NULL);

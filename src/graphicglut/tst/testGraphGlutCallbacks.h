@@ -76,4 +76,16 @@ testGraphDrawSprite(void **status);
 void
 testGraphUnregisterDrawSprite(void **status);
 
+void
+testGraphDrawBorderNullParameter(void **status);
+
+void
+testGraphDrawBorder(void **status);
+
+void
+testGraphDrawRectangleNullParameter(void **status);
+
+void
+testGraphDrawRectangle(void **status);
+
 #endif /* __TESTGRAPHGLUTCALLBACKS_H__ */
