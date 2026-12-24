@@ -26,6 +26,9 @@ void
 testFontsDraw(void **status);
 
 void
+testFontsDrawSpaceCharacter(void **status);
+
+void
 testFontsDrawNotSupported(void **status);
 
 void
