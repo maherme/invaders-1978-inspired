@@ -279,15 +279,21 @@ static const char fontsLetters[FONTS_NUM_LETTERS][FONTS_LETTERS_HEIGHT][FONTS_LE
      {B, W, B, B, B},
      {W, W, W, W, W}},
 };
+
+static const char fontSpace[FONTS_LETTERS_HEIGHT][FONTS_LETTERS_WIDTH][NUM_RGBA_CHANNELS] = {
+    {B, B, B, B},
+    {B, B, B, B},
+    {B, B, B, B},
+    {B, B, B, B},
+    {B, B, B, B},
+    {B, B, B, B},
+};
 /* clang-format on */
 
 static bool
 fontsSetInBuffer(char c, sprite_t *sprite)
 {
-    /* NOTE:
-     * condition false && false is not possible
-     */
-    if (c >= '0' && c <= '9') /* GCOVR_EXCL_BR_WITHOUT_HIT: 1/4 */
+    if (c >= '0' && c <= '9')
     {
         sprite->image = (const char *)fontsDigits[c - '0'];
         sprite->width = FONTS_DIGIT_WIDTH;
@@ -295,12 +301,17 @@ fontsSetInBuffer(char c, sprite_t *sprite)
         return true;
     }
 
-    /* NOTE:
-     * condition false && false is not possible
-     */
-    if (c >= 'A' && c <= 'Z') /* GCOVR_EXCL_BR_WITHOUT_HIT: 1/4 */
+    if (c >= 'A' && c <= 'Z')
     {
         sprite->image = (const char *)fontsLetters[c - 'A'];
+        sprite->width = FONTS_LETTERS_WIDTH;
+        sprite->height = FONTS_LETTERS_HEIGHT;
+        return true;
+    }
+
+    if (c == ' ')
+    {
+        sprite->image = (const char *)fontSpace;
         sprite->width = FONTS_LETTERS_WIDTH;
         sprite->height = FONTS_LETTERS_HEIGHT;
         return true;
@@ -397,6 +408,7 @@ fontsDraw(const char *const text, fonts_handler_t *fonts_handler)
     for (size_t i = 0; i < len; i++)
     {
         sprite_t *sprite = &fonts_handler->fonts[i].sprite;
+
         bool supported = fontsSetInBuffer(text[i], sprite);
 
         sprite->x = x;

@@ -107,6 +107,29 @@ testFontsDraw(void **status)
 }
 
 void
+testFontsDrawSpaceCharacter(void **status)
+{
+    (void)status;
+    int expected_x = 2;
+    int expected_y = 3;
+    fonts_handler_t *fonts_handler = helperUT_fontsMakeFakeHandler(1, expected_x, expected_y);
+
+    sprite_t *expected_sprite = helperUT_fontsGetSpritesPointer(fonts_handler, 0);
+    expect_uint_value(__wrap_graphUpdateSprite, sprite, (uintptr_t)expected_sprite);
+    expect_function_call(__wrap_graphUpdateSprite);
+
+    fontsDraw(" ", fonts_handler);
+
+    assert_int_equal(expected_sprite->x, expected_x);
+    assert_int_equal(expected_sprite->y, expected_y);
+    assert_int_equal(expected_sprite->width, 5);
+    assert_int_equal(expected_sprite->height, 6);
+    assert_true(expected_sprite->visible);
+
+    helperUT_fontsFreeHandler(fonts_handler);
+}
+
+void
 testFontsDrawNotSupported(void **status)
 {
     (void)status;

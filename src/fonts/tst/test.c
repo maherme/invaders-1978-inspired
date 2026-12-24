@@ -23,6 +23,7 @@ main(void)
         cmocka_unit_test(testFontsDestroyFontsHandler),
         cmocka_unit_test(testFontsInitLayout),
         cmocka_unit_test(testFontsDraw),
+        cmocka_unit_test(testFontsDrawSpaceCharacter),
         cmocka_unit_test(testFontsDrawNotSupported),
         cmocka_unit_test(testFontsDrawBiggerBuffer),
         cmocka_unit_test(testFontsDrawSmallerBuffer),
