@@ -166,6 +166,7 @@ graphGlutDisplay(void)
     setupGameViewport();
     drawLayers(LAYER_BACKGROUND, LAYER_EFFECTS);
     graphPrintBorder(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    drawLayers(LAYER_OVERLAY, LAYER_OVERLAY);
 
     setupHudViewport();
     drawLayers(LAYER_HUD, LAYER_HUD);

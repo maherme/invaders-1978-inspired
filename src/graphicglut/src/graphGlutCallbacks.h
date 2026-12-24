@@ -24,6 +24,7 @@ typedef enum
     LAYER_BACKGROUND = 0,
     LAYER_GAME_OBJECTS,
     LAYER_EFFECTS,
+    LAYER_OVERLAY,
     LAYER_HUD,
     NUM_RENDER_LAYERS,
 } render_layer_t;
