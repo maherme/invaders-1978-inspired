@@ -8,6 +8,7 @@
  */
 
 #include "testHud.h"
+#include "graphGlutCallbacks.h"
 #include "hud.h"
 #include <cmocka.h>
 #include <setjmp.h>
@@ -35,6 +36,7 @@ checkLivesCounter(void)
     expect_uint_value(__wrap_fontsInitLayout, h, (uintptr_t)&expected_lives_counter);
     expect_int_value(__wrap_fontsInitLayout, x, expected_lives_counter_x);
     expect_int_value(__wrap_fontsInitLayout, y, expected_lives_counter_y);
+    expect_uint_value(__wrap_fontsInitLayout, layer, LAYER_HUD);
     expect_function_call(__wrap_fontsInitLayout);
     expect_int_value(__wrap_livesCreate, x, expected_lives_images_x);
     expect_int_value(__wrap_livesCreate, y, expected_lives_images_y);
@@ -64,6 +66,7 @@ checkScoreLetters(void)
     expect_uint_value(__wrap_fontsInitLayout, h, (uintptr_t)&expected_score_letters);
     expect_int_value(__wrap_fontsInitLayout, x, expected_score_letters_x);
     expect_int_value(__wrap_fontsInitLayout, y, expected_score_letters_y);
+    expect_uint_value(__wrap_fontsInitLayout, layer, LAYER_HUD);
     expect_function_call(__wrap_fontsInitLayout);
     expect_check_data(__wrap_fontsDraw, text, checkString, (CMockaValueData){.const_ptr = expected_text});
     expect_uint_value(__wrap_fontsDraw, fonts_handler, (uintptr_t)&expected_score_letters);
@@ -83,6 +86,7 @@ checkScoreCounter(void)
     expect_uint_value(__wrap_fontsInitLayout, h, (uintptr_t)&expected_score_counter);
     expect_int_value(__wrap_fontsInitLayout, x, expected_score_counter_x);
     expect_int_value(__wrap_fontsInitLayout, y, expected_score_counter_y);
+    expect_uint_value(__wrap_fontsInitLayout, layer, LAYER_HUD);
     expect_function_call(__wrap_fontsInitLayout);
     expect_function_call(__wrap_scoreInit);
 }

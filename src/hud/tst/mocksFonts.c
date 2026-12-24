@@ -23,11 +23,12 @@ __wrap_fontsCreateFontsHandler(size_t size)
 }
 
 void
-__wrap_fontsInitLayout(fonts_handler_t *h, int x, int y)
+__wrap_fontsInitLayout(fonts_handler_t *h, int x, int y, render_layer_t layer)
 {
     check_expected_ptr(h);
     check_expected_int(x);
     check_expected_int(y);
+    check_expected_uint(layer);
     function_called();
 }
 
