@@ -15,6 +15,7 @@
 #include "entity_types.h"
 #include "events.h"
 #include "explosion.h"
+#include "gameover.h"
 #include "graph.h"
 #include "graphGlut.h"
 #include "graphGlutCallbacks.h"
@@ -39,6 +40,7 @@
 static struct
 {
     bool gaming;
+    bool game_over;
     spaceship_t spaceship;
     ufo_t ufo;
     struct timespec timer_get_shooter;
@@ -46,6 +48,7 @@ static struct
     unsigned int alien_move_delay;
 } gameContext = {
     .gaming = true,
+    .game_over = false,
     .spaceship = NULL,
     .ufo = NULL,
     .timer_alien_move = {0},
@@ -223,7 +226,14 @@ static void
 gameOver(void *data)
 {
     (void)data;
-    /* NOTE: TBD */
+
+    if (gameContext.game_over)
+    {
+        return;
+    }
+
+    gameContext.game_over = true;
+    gameOverInit();
 }
 
 static void
@@ -309,7 +319,11 @@ main(int argc, char **argv)
 
     while (gameContext.gaming)
     {
-        engineRun(ENGINE_RATE);
+        if (!gameContext.game_over)
+        {
+            engineRun(ENGINE_RATE);
+        }
+
         glutMainLoopEvent();
         graphGlutDisplay();
     }
