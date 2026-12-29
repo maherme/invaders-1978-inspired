@@ -44,6 +44,7 @@ struct bunker_instance_t
     sprite_t sprite;
     char image[BUNKER_HEIGHT][BUNKER_WIDTH][NUM_RGBA_CHANNELS];
     collision_handle_t collision_handle;
+    graph_draw_id_t draw_id;
 };
 
 static struct bunker_instance_t bunkerPool[NUM_BUNKERS];
@@ -67,12 +68,12 @@ bunkersCreate(void)
             .on_register_data = &bunker->sprite,
             .on_draw_fn = graphDrawSprite,
             .on_draw_data = &bunker->sprite,
-            .on_unregister_fn = NULL,
-            .on_unregister_data = NULL,
+            .on_unregister_fn = graphUnregisterDrawSprite,
+            .on_unregister_data = &bunker->sprite,
             .layer = LAYER_BACKGROUND,
         };
 
-        (void)graphRegisterDrawFunction(&drawable);
+        bunker->draw_id = graphRegisterDrawFunction(&drawable);
 
         collider_t col = {
             .x = &bunker->sprite.x,
@@ -85,6 +86,17 @@ bunkersCreate(void)
         };
 
         bunker->collision_handle = collisionRegisterCollider(&col);
+    }
+}
+
+void
+bunkersDestroy(void)
+{
+    for (size_t i = 0; i < NUM_BUNKERS; i++)
+    {
+        bunker_t bunker = &bunkerPool[i];
+        graphUnregisterDrawFunction(bunker->draw_id);
+        collisionUnregisterCollider(bunker->collision_handle);
     }
 }
 
@@ -162,5 +174,17 @@ bunker_t
 helperUT_bunkersGetBunkerInstance(int bunker_index)
 {
     return &bunkerPool[bunker_index];
+}
+
+void
+helperUT_bunkersSetCollisionHandle(bunker_t bunker, collision_handle_t collision_handle)
+{
+    bunker->collision_handle = collision_handle;
+}
+
+void
+helperUT_bunkersSetDrawId(bunker_t bunker, graph_draw_id_t draw_id)
+{
+    bunker->draw_id = draw_id;
 }
 #endif /* UNIT_TESTING */

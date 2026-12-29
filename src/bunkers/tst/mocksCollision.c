@@ -26,3 +26,11 @@ __wrap_collisionRegisterCollider(collider_t *collider)
 
     return *handle;
 }
+
+int
+__wrap_collisionUnregisterCollider(collision_handle_t handle)
+{
+    check_expected_any(handle);
+    function_called();
+    return (int)mock();
+}

@@ -18,9 +18,12 @@ INCLUDES += -I../../src \
 			-I../explosion/src
 
 LDFLAGS += -Wl,--wrap=graphRegisterDrawFunction \
+		   -Wl,--wrap=graphUnregisterDrawFunction \
 		   -Wl,--wrap=graphRegisterDrawSprite \
 		   -Wl,--wrap=graphDrawSprite \
+		   -Wl,--wrap=graphUnregisterDrawSprite \
 		   -Wl,--wrap=collisionRegisterCollider \
+		   -Wl,--wrap=collisionUnregisterCollider \
 		   -Wl,--wrap=graphMakeFootprintSprite \
 		   -Wl,--wrap=graphUpdateSprite \
 		   -Wl,--wrap=explosionsGetStaticFrame

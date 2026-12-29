@@ -16,9 +16,15 @@ void
 bunkersCreate(void);
 
 void
+bunkersDestroy(void);
+
+void
 bunkersOnCollision(void *data);
 
 #ifdef UNIT_TESTING
+#include "collision.h"
+#include "graphGlutCallbacks.h"
+
 typedef struct sprite sprite_t;
 
 void
@@ -32,6 +38,12 @@ helperUT_bunkersGetSprite(bunker_t bunker);
 
 bunker_t
 helperUT_bunkersGetBunkerInstance(int bunker_index);
+
+void
+helperUT_bunkersSetCollisionHandle(bunker_t bunker, collision_handle_t collision_handle);
+
+void
+helperUT_bunkersSetDrawId(bunker_t bunker, graph_draw_id_t draw_id);
 #endif /* UNIT_TESTING */
 
 #endif /* __BUNKERS__H__ */
