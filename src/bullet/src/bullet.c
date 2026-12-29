@@ -249,6 +249,19 @@ bulletDestroy(bullet_t bullet)
     bullet->used = false;
 }
 
+void
+bulletDestroyAll(void)
+{
+    for (size_t i = 0; i < MAX_BULLETS; i++)
+    {
+        struct bullet_instance *inst = &bulletPool.bullets[i];
+        if (inst->used)
+        {
+            bulletDestroy(inst);
+        }
+    }
+}
+
 bool
 bulletUsed(bullet_t bullet)
 {

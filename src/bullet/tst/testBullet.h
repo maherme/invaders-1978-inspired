@@ -39,6 +39,9 @@ void
 testBulletDestroy(void **status);
 
 void
+testBulletDestroyAll(void **status);
+
+void
 testBulletUsedNullParameter(void **status);
 
 void

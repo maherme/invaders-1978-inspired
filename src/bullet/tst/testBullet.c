@@ -251,6 +251,23 @@ testBulletDestroy(void **status)
 }
 
 void
+testBulletDestroyAll(void **status)
+{
+    (void)status;
+    bullet_t bullet = helperUT_bulletInjectInPool(0, ENTITY_SPACESHIP_BULLET);
+    helperUT_bulletSetCollisionHandle(bullet, expected_collision_handle);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_bulletSetDrawId(bullet, expected_draw_id);
+
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+    checkCollisionUnregisterCollider(expected_collision_handle);
+
+    bulletDestroyAll();
+}
+
+void
 testBulletUsedNullParameter(void **status)
 {
     (void)status;
