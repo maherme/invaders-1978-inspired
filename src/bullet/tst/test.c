@@ -24,6 +24,7 @@ main(void)
         cmocka_unit_test_setup(testBulletCreateInvalidEntity, setup),
         cmocka_unit_test_setup(testBulletDestroyNullParameter, setup),
         cmocka_unit_test_setup(testBulletDestroy, setup),
+        cmocka_unit_test_setup(testBulletDestroyAll, setup),
         cmocka_unit_test_setup(testBulletUsedNullParameter, setup),
         cmocka_unit_test_setup(testBulletUsedFalse, setup),
         cmocka_unit_test_setup(testBulletUsedTrue, setup),

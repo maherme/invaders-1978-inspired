@@ -24,6 +24,9 @@ bulletCreate(int x, int y, entity_type_t type);
 void
 bulletDestroy(bullet_t bullet);
 
+void
+bulletDestroyAll(void);
+
 bool
 bulletUsed(bullet_t bullet);
 
