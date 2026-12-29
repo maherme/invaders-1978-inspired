@@ -256,10 +256,22 @@ aliensCreate(void)
     }
 }
 
+void
+aliensDestroy(void)
+{
+    for (size_t i = 0; i < ALIENS_INITIAL_NUMBER; i++)
+    {
+        struct alien_instance *inst = &alienPool.aliens[i];
+        if (inst->alive)
+        {
+            alienDestroy(inst);
+        }
+    }
+}
+
 bool
 alienAlive(alien_t alien)
 {
-
     return alien && alien->alive;
 }
 

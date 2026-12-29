@@ -167,6 +167,24 @@ testAliensCreate(void **status)
 }
 
 void
+testAliensDestroy(void **status)
+{
+    (void)status;
+    alien_t alien = helperUT_alienInjectInPool(0, 0, NULL);
+    graph_draw_id_t expected_draw_id = 3;
+    helperUT_aliensSetDrawId(alien, expected_draw_id);
+    helperUT_aliensSetCollisionHandle(alien, expected_collision_handle);
+
+    will_return(__wrap_graphUnregisterDrawFunction, 0);
+    expect_uint_value(__wrap_graphUnregisterDrawFunction, id, expected_draw_id);
+    expect_function_call(__wrap_graphUnregisterDrawFunction);
+
+    checkCollisionUnregisterCollider(expected_collision_handle);
+
+    aliensDestroy();
+}
+
+void
 testAlienAliveNullParameter(void **status)
 {
     (void)status;
