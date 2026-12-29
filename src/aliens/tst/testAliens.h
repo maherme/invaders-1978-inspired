@@ -21,6 +21,9 @@ void
 testAliensCreate(void **status);
 
 void
+testAliensDestroy(void **status);
+
+void
 testAlienAliveNullParameter(void **status);
 
 void

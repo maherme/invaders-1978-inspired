@@ -19,6 +19,7 @@ main(void)
 {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup(testAliensCreate, setup),
+        cmocka_unit_test_setup(testAliensDestroy, setup),
         cmocka_unit_test_setup(testAlienAliveNullParameter, setup),
         cmocka_unit_test_setup(testAlienAliveFalse, setup),
         cmocka_unit_test_setup(testAlienAliveTrue, setup),

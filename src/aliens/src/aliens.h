@@ -31,6 +31,9 @@ typedef struct alien_instance *alien_t;
 void
 aliensCreate(void);
 
+void
+aliensDestroy(void);
+
 bool
 alienAlive(alien_t alien);
 
