@@ -20,6 +20,9 @@ void
 testBunkersCreate(void **status);
 
 void
+testBunkersDestroy(void **status);
+
+void
 testBunkersOnCollisionShipBulletEntityA(void **status);
 
 void

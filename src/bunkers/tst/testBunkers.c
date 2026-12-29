@@ -60,10 +60,10 @@ checkBunkerDrawable(CMockaValueData value, CMockaValueData check_data)
     assert_int_equal(actual->layer, LAYER_BACKGROUND);
     assert_ptr_equal(actual->on_register_fn, graphRegisterDrawSprite);
     assert_ptr_equal(actual->on_draw_fn, graphDrawSprite);
-    assert_null(actual->on_unregister_fn);
+    assert_ptr_equal(actual->on_unregister_fn, graphUnregisterDrawSprite);
     assert_ptr_equal(actual->on_register_data, sprite);
     assert_ptr_equal(actual->on_draw_data, sprite);
-    assert_null(actual->on_unregister_data);
+    assert_ptr_equal(actual->on_unregister_data, sprite);
 
     return 1;
 }
@@ -88,6 +88,53 @@ testBunkersCreate(void **status)
     }
 
     bunkersCreate();
+}
+
+static int
+checkCollisionHandleStruct(CMockaValueData value, CMockaValueData check_data)
+{
+    collision_handle_t *expected = (collision_handle_t *)check_data.ptr;
+    collision_handle_t *actual = (collision_handle_t *)value.ptr;
+
+    return (actual->generation == expected->generation && actual->index == expected->index);
+}
+
+static collision_handle_t expected_collision_handle;
+
+static void
+checkCollisionUnregisterCollider(collision_handle_t handle)
+{
+    expected_collision_handle = handle;
+
+    expect_check_data(__wrap_collisionUnregisterCollider,
+                      handle,
+                      checkCollisionHandleStruct,
+                      cast_ptr_to_cmocka_value(&expected_collision_handle));
+
+    will_return(__wrap_collisionUnregisterCollider, 0);
+    expect_function_call(__wrap_collisionUnregisterCollider);
+}
+
+void
+testBunkersDestroy(void **status)
+{
+    (void)status;
+    for (size_t i = 0; i < NUM_TEST_BUNKERS; i++)
+    {
+        bunker_t bunker = helperUT_bunkersInjectInPool(i);
+        helperUT_bunkersSetCollisionHandle(bunker, expected_collision_handle);
+        helperUT_bunkersSetDrawId(bunker, (graph_draw_id_t)i);
+    }
+
+    for (size_t i = 0; i < NUM_TEST_BUNKERS; i++)
+    {
+        will_return(__wrap_graphUnregisterDrawFunction, 0);
+        expect_uint_value(__wrap_graphUnregisterDrawFunction, id, (graph_draw_id_t)i);
+        expect_function_call(__wrap_graphUnregisterDrawFunction);
+        checkCollisionUnregisterCollider(expected_collision_handle);
+    }
+
+    bunkersDestroy();
 }
 
 static void

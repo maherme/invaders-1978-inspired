@@ -19,6 +19,7 @@ main(void)
 {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup(testBunkersCreate, setup),
+        cmocka_unit_test_setup(testBunkersDestroy, setup),
         cmocka_unit_test_setup(testBunkersOnCollisionShipBulletEntityA, setup),
         cmocka_unit_test_setup(testBunkersOnCollisionAlienBulletEntityA, setup),
         cmocka_unit_test_setup(testBunkersOnCollisionShipBulletEntityB, setup),
